@@ -197,7 +197,7 @@ body{
       <span class="l1 wave" id="titleTop">HAPPY 30TH</span>
       <span class="l3 wave" id="titleName">BEN!</span>
     </h1>
-    <p class="blurb introFade" id="titleBlurb">Your mates each sent you a present for your 30th. Catch every one to unlock the big gift. <b>Dodge the socks.</b></p>
+    <p class="blurb introFade" id="titleBlurb">Your mates are raining presents on you. Catch every one to unlock the big gift. <b>Dodge the socks.</b></p>
     <div class="btnRow introFade" style="--d:1.7s">
       <button class="btn" id="startBtn" type="button">START</button>
       <button class="btn ghost" id="giftBtn" type="button" hidden>OPEN MY GIFT</button>
@@ -209,8 +209,8 @@ body{
   <section class="screen" id="over" hidden>
    <div class="panel popIn">
     <h2 class="big pink">SOCKED<br>OUT!</h2>
-    <p class="blurb">Nobody wants socks for their 30th.<br>You caught <span id="overCount">0</span> of <span id="overTotal">0</span> mates.</p>
-    <button class="btn" id="retryBtn" type="button">TRY AGAIN</button>
+    <p class="blurb">Nobody wants socks for their 30th.<br>You caught <span id="overCount">0</span> of <span id="overTotal">0</span> presents.</p>
+    <button class="btn" id="retryBtn" type="button">HAVE ANOTHER GO</button>
    </div>
   </section>
 
@@ -221,7 +221,7 @@ body{
 
   <section class="screen scroll" id="reveal" hidden>
    <div class="stack">
-    <p class="eyebrow pill">YOU DID IT</p>
+    <p class="eyebrow pill" id="niceOne">NICE ONE, BEN</p>
     <div class="card3d" id="cardWrap">
       <div class="card" id="card" role="button" tabindex="0" aria-label="Flip the card">
         <div class="face back"><div class="tag"><span id="tagName">BEN</span><small id="tagSub">HAPPY 30TH</small></div></div>
@@ -230,13 +230,13 @@ body{
           <div class="foil"></div>
           <span class="cardTop" id="cardTop">HAPPY BIRTHDAY, BEN</span>
           <span class="amount" id="amt">$0</span>
-          <div class="cardFoot"><span class="cardLabel" id="cardLabel">APPLE GIFT CARD</span><span class="cardFrom">from the crew</span></div>
+          <div class="cardFoot"><span class="cardLabel" id="cardLabel">APPLE GIFT CARD</span><span class="cardFrom">from all of us</span></div>
         </div>
       </div>
     </div>
     <p class="tapHint pill" id="flipHint">TAP THE CARD TO FLIP IT</p>
     <div class="fromBox panel" id="fromBox" hidden>
-      <h3>FROM THE CREW</h3>
+      <h3>FROM YOUR MATES</h3>
       <ul class="chips" id="chips"></ul>
       <p class="claim fadeIn" id="claim" hidden></p>
       <button class="btn fadeIn" id="creditsBtn" type="button" hidden>ROLL CREDITS</button>
@@ -253,7 +253,7 @@ body{
    <div class="panel popIn">
     <h2 class="big">THE END</h2>
     <p class="eyebrow">...OF YOUR TWENTIES</p>
-    <p class="blurb" id="endBlurb">Happy 30th, Ben.<br>We love you.<br>From all of us.</p>
+    <p class="blurb" id="endBlurb">Here's to your thirties, Ben.<br>Love ya, legend.<br>From all your mates.</p>
     <div class="btnRow">
       <button class="btn" id="cardAgainBtn" type="button">SEE YOUR CARD</button>
       <button class="btn ghost" id="againBtn" type="button">PLAY AGAIN</button>
@@ -279,7 +279,7 @@ const CONFIG = {
   cardLabel: 'Apple Gift Card',
   studio: 'jackspr4t studios',
   director: 'Jack',
-  claimNote: 'Your gift card is in your emails.',
+  claimNote: 'Your gift card is in your emails. Go treat yourself.',
   crew: [
     { name: 'Meg',           role: 'Head of Vibes' },
     { name: 'Curtis',        role: 'Aux Cord Supervisor' },
@@ -422,8 +422,11 @@ function benGrid(left, right, legs) {
   put(BT + R.r, BW - R.c - w, R.rows.map(s => [...s.padEnd(w)].reverse().join('')));
   return g.map(r => r.join(''));
 }
+const BEN_PALS = [BEN_PAL,
+  Object.assign({}, BEN_PAL, { y: '#9a6440', Y: '#6b4026', b: '#ff5d8f', d: '#c93a6a', n: '#2b4a6b' }),
+  Object.assign({}, BEN_PAL, { y: '#e0703a', Y: '#a84a22', s: '#e8b48a', S: '#c98d66', b: '#5fd3a8', d: '#33a47c' })];
 const benSprites = {};
-const benSprite = (l, r, legs) => benSprites[l + r + legs] || (benSprites[l + r + legs] = makeSprite(benGrid(l, r, legs), BEN_PAL));
+const benSprite = (l, r, legs, p = 0) => { const k = l + r + legs + p; return benSprites[k] || (benSprites[k] = makeSprite(benGrid(l, r, legs), BEN_PALS[p])); };
 const DUMBBELL = makeSprite(['qp...qp', 'ppmmmpp', 'pp...pp'], { p: '#5b5470', q: '#8f86ad', m: '#d8d2e6' });
 const PHONE = makeSprite(['kkkk', 'kxxk', 'kxlk', 'kxxk', 'kxxk', 'kkkk'], { k: OUT, x: '#ff5d8f', l: '#fff4e0' });
 const PRESENT_ROWS = [
@@ -922,7 +925,7 @@ function newGame() {
   g.queue = shuffle([...Array(N).keys()]);
   state = 'play'; show(null);
   Sound.play('game');
-  floatText('CATCH YOUR MATES!', LW / 2, LH * .36, '#ffd34e', 7, 1.8, -6);
+  floatText('CATCH EVERY PRESENT!', LW / 2, LH * .36, '#ffd34e', 7, 1.8, -6);
   floatText('DRAG TO MOVE', LW / 2, LH * .36 + 14, '#c9b8e8', 5, 1.8, -6);
 }
 function gameOver() {
@@ -1040,7 +1043,7 @@ function startCredits() {
     <p class="role">the ${esc(NTH.toLowerCase())} birthday edition</p>
     <p class="role">a ${esc(CONFIG.studio)} production</p>
     <h4>STARRING</h4>
-    <p class="role">The Birthday Boy, age ${esc(AGE)}</p><p class="name">${esc(CONFIG.birthday)}</p>
+    <p class="role">Gym junky, content king,<br>raver and loyal mate</p><p class="name">${esc(CONFIG.birthday)}</p>
     <h4>THE CREW</h4>
     <p class="role" style="margin-bottom:14px">everyone who chipped in</p>
     ${crew.map(m => `<p class="role">${esc(m.role)}</p><p class="name">${esc(m.name)}</p>`).join('')}
@@ -1053,7 +1056,7 @@ function startCredits() {
     <p class="role">${esc(AGE)} years in the making.</p>
     <div class="gap"></div>
     <p class="gt">HAPPY<br>${esc(NTH)}<br>${esc(CONFIG.birthday.toUpperCase())}</p>
-    <p class="role">with love, from all of us</p>
+    <p class="role">from all your mates</p>
     <div class="gap"></div>`;
   rollY = $('credits').clientHeight * .82; rollH = roll.offsetHeight;
   roll.style.transform = `translate3d(0,${rollY}px,0)`;
@@ -1344,13 +1347,13 @@ function drawRings() {
   ctx.globalAlpha = 1;
 }
 // Ben with his feet at (x, foot). s = size, f = facing the other way, prop(behind) draws held things in sprite pixels
-function drawBenAt(l, r, legs, x, foot, s = 1, f = false, prop = null) {
+function drawBenAt(l, r, legs, x, foot, s = 1, f = false, prop = null, pal = 0) {
   ctx.save();
   ctx.translate(Math.round(x), Math.round(foot));
   ctx.scale(f ? -s : s, s);
   ctx.translate(-BW / 2, -BH);
   if (prop) prop(true);
-  ctx.drawImage(benSprite(l, r, legs), 0, 0);
+  ctx.drawImage(benSprite(l, r, legs, pal), 0, 0);
   if (prop) prop(false);
   ctx.restore();
 }
@@ -1375,11 +1378,14 @@ function drawBen() {
 /* ---------- intro: meet Ben ---------- */
 const BIG_BEN = 3;
 const BEAT = 60 / 140;
+// read as one: "This is Ben. Gym junky. Full-time content king. By night, professional raver.
+// But above all, the most loyal mate going. Happy 30th, Ben. Love ya, legend."
 const INTRO = [
-  { d: 4.4, kick: () => `MEET ${CONFIG.birthday.toUpperCase()}`, cap: 'GYM JUNKY' },
-  { d: 3.9, kick: () => 'ALSO A', cap: 'SELFIE KING' },
-  { d: 4.4, kick: () => 'AND A', cap: 'PROFESSIONAL<br>RAVER' },
-  { d: 4.6, kick: () => `TURNING ${AGE}`, cap: 'AND OF COURSE,<br>WE LOVE YOU' },
+  { d: 4.2, kick: () => `THIS IS ${CONFIG.birthday.toUpperCase()}`, cap: 'GYM JUNKY' },
+  { d: 3.8, kick: () => 'FULL-TIME', cap: 'CONTENT KING' },
+  { d: 4.0, kick: () => 'BY NIGHT', cap: 'PROFESSIONAL<br>RAVER' },
+  { d: 4.4, kick: () => 'BUT ABOVE ALL', cap: 'THE MOST LOYAL<br>MATE GOING' },
+  { d: 4.2, kick: () => `HAPPY ${NTH}, ${CONFIG.birthday.toUpperCase()}`, cap: 'LOVE YA,<br>LEGEND' },
 ];
 const I = { scene: -1, st: 0, n: 0, top: 60 };
 function startIntro() {
@@ -1397,7 +1403,8 @@ function enterScene(i) {
   if (i === 0) Sound.play('game');
   if (i === 1) Sound.flip();
   if (i === 2) { Sound.play('rave'); g.flash = .3; }
-  if (i === 3) { Sound.play('title'); Sound.fanfare(); g.flash = .4; confettiBurst(LW / 2, I.top + 10, 70, 80); }
+  if (i === 3) { Sound.play('title'); I.names = shuffle(CONFIG.crew.map(m => m.name.toUpperCase())); }
+  if (i === 4) { Sound.fanfare(); g.flash = .4; confettiBurst(LW / 2, I.top + 10, 70, 80); }
 }
 function updateIntro(dt) {
   if (I.scene < 0) return;
@@ -1422,7 +1429,7 @@ function updateIntro(dt) {
     const at = .55 + I.n * 1.05;
     if (I.n < 3 && st >= at) {
       Sound.shutter(); g.flash = .55; haptic();
-      floatText(['+30 LIKES', '+300 LIKES', '+3K LIKES'][I.n], cx, head - 12 - I.n * 3, '#ff5d8f', 7 + I.n, 1.2, -12);
+      floatText(['+30 LIKES', '+3K VIEWS', 'GOING VIRAL!'][I.n], cx, head - 12 - I.n * 3, '#ff5d8f', 7 + I.n, 1.2, -12);
       for (let k = 0; k < 6 + I.n * 4; k++) spawnPart(cx + rand(-40, 40), head + rand(-6, 40), rand(-14, 14), rand(-40, -18), '#ff3d6e', 1, rand(1.1, 1.8), -8, false, HEART);
       I.n++;
     }
@@ -1434,6 +1441,13 @@ function updateIntro(dt) {
     }
     if (Math.random() < dt * 14) spawnPart(rand(0, LW), -3, rand(-8, 8), rand(10, 24), pick(CONF), 2, rand(4, 6), 14, true);
   } else if (I.scene === 3) {
+    // the whole crew's names drift up around them
+    if (st > .5 && I.n < I.names.length && st > .5 + I.n * .17) {
+      const band = (foot - 66 - I.top - 18) / 4;
+      floatText(I.names[I.n], LW * [.27, .73, .5][I.n % 3] + rand(-6, 6), I.top + 18 + (I.n * 2 % 5) * band, ['#fff4e0', '#ffd34e', '#ff8fb1', '#8fe3c6', '#9cc9ff'][I.n % 5], 5, 1.2, -10);
+      I.n++;
+    }
+  } else if (I.scene === 4) {
     if (Math.random() < dt * 8) spawnPart(rand(8, LW - 8), foot + 4, rand(-6, 6), rand(-46, -26), '#ff3d6e', 1, rand(3, 5), 0, false, HEART);
     if (Math.random() < dt * 6) spawnPart(rand(0, LW), -3, rand(-8, 8), rand(5, 18), pick(CONF), 2, rand(5, 8), 12, true);
   }
@@ -1501,7 +1515,17 @@ function drawIntro() {
       ctx.fillStyle = '#ffffff'; ctx.fillRect(gx, gy + 1, 1, 2);
     });
   } else if (I.scene === 3) {
-    // big beating heart behind him
+    // his mates turn up, then everyone jumps together
+    const e = 1 - Math.pow(1 - clamp(st / 1.1, 0, 1), 3), off = lerp(100, 40, e), walking = st < 1.1;
+    const jumping = st > 1.3, ph = (st - 1.3) % .8, up = jumping && ph < .45;
+    const lift = up ? Math.round(Math.sin(ph / .45 * Math.PI) * 8) : 0, arms = up ? 'up' : 'down';
+    const legs = walking ? Math.floor(T * 9) % 2 : 0;
+    drawBenAt(arms, arms, legs, cx - off, foot - lift, 2, false, null, 1);
+    drawBenAt(arms, arms, legs, cx + off, foot - lift, 2, false, null, 2);
+    const wave = Math.floor(st * 5) % 2 ? 'up' : 'flex';
+    drawBenAt(jumping ? arms : 'down', jumping ? arms : wave, 0, cx, foot - lift, 2);
+  } else if (I.scene === 4) {
+    // big beating heart above him
     const k = (st % (BEAT * 2)) < .14 ? 11 : 10, hw = HEART.width * k, hh = HEART.height * k;
     ctx.globalAlpha = Math.min(1, st * 3);
     ctx.drawImage(HEART, Math.round(cx - hw / 2), Math.round(foot - (BH - BT) * S - hh - 6 + (hh - HEART.height * 10) / 2), hw, hh);
@@ -1521,8 +1545,8 @@ function drawHUD() {
   ctx.fillRect(0, 15, Math.round(LW * g.caught.length / N), 2);
   if (g.bannerT > 0) {
     const a = Math.min(1, g.bannerT * 2);
-    txt(`ALL ${N} MATES!`, LW / 2, LH * .3, 8, '#5fd3a8', 'center', a);
-    if (Math.floor(T * 4) % 2 || g.bannerT < 1) txt(`CATCH THE ${BIG_NAME}!`, LW / 2, LH * .3 + 16, 6, '#ffd34e', 'center', a);
+    txt(`THAT'S ALL ${N}!`, LW / 2, LH * .3, 8, '#5fd3a8', 'center', a);
+    if (Math.floor(T * 4) % 2 || g.bannerT < 1) txt(`NOW CATCH THE ${BIG_NAME}!`, LW / 2, LH * .3 + 16, 6, '#ffd34e', 'center', a);
   }
 }
 function drawGift() {
@@ -1663,7 +1687,8 @@ function init() {
   $('cardLabel').textContent = CONFIG.cardLabel.toUpperCase();
   $('tagName').textContent = B;
   $('tagSub').textContent = `HAPPY ${NTH}`;
-  $('endBlurb').innerHTML = `Happy ${esc(ordinal(CONFIG.age))}, ${esc(CONFIG.birthday)}.<br>We love you.<br>From all of us.`;
+  $('endBlurb').innerHTML = `Here's to your thirties, ${esc(CONFIG.birthday)}.<br>Love ya, legend.<br>From all your mates.`;
+  $('niceOne').textContent = `NICE ONE, ${B}`;
   document.querySelectorAll('.wave').forEach(el => {
     const t = el.textContent; el.textContent = '';
     [...t].forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch === ' ' ? ' ' : ch; s.style.setProperty('--i', i); el.appendChild(s); });
